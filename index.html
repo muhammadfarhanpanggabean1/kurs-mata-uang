@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kurs Mata Uang</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1b2220;--mu:#7b8480;--ac:#1f5a4a;--on:#fff;--ln:#e4e0d6;--fld:#f0ede5;--gr:#2f7a50;--rd:#b04a3c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111513;--card:#181d1b;--tx:#ece8de;--mu:#8f9189;--ac:#c9ad72;--on:#17140c;--ln:#2a302d;--fld:#1e2321;--gr:#74cf97;--rd:#e08a7c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111513;--card:#181d1b;--tx:#ece8de;--mu:#8f9189;--ac:#c9ad72;--on:#17140c;--ln:#2a302d;--fld:#1e2321;--gr:#74cf97;--rd:#e08a7c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:600px;margin:0 auto;padding:22px 18px 40px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}
+.mu{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:18px;margin:14px 0}
+.tabs{display:flex;gap:4px;background:var(--fld);border:1px solid var(--ln);border-radius:14px;padding:4px;margin:14px 0}
+.tabs button{flex:1;border:0;background:none;color:var(--mu);padding:10px 4px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--ac);color:var(--on)}
+label{display:block;font-size:12px;color:var(--mu);margin:12px 0 6px;font-weight:500}
+input,select{width:100%;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--fld);color:var(--tx);font:inherit}
+.row{display:flex;gap:10px;align-items:flex-end}.row>*{flex:1;min-width:0}
+.sw{flex:0 0 46px;height:46px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--tx);font-size:18px;cursor:pointer}
+.btn{border:0;border-radius:12px;background:var(--ac);color:var(--on);padding:12px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.o{background:none;color:var(--ac);border:1px solid var(--ac)}
+.res{font-size:30px;font-weight:700;margin:14px 0 2px;word-break:break-word}
+.tb{width:100%;border-collapse:collapse;font-size:14px}
+.tb th{font-size:12px;color:var(--mu);font-weight:500;text-align:right;padding:6px 4px;border-bottom:1px solid var(--ln)}
+.tb td{padding:9px 4px;border-bottom:1px solid var(--ln);text-align:right}
+.tb th:first-child,.tb td:first-child{text-align:left}
+.wrap{overflow-x:auto}
+.g{color:var(--gr)}.r{color:var(--rd)}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.st div{background:var(--fld);border-radius:12px;padding:10px 12px}.st b{display:block;font-size:16px}
+.kr{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:8px 0}
+.warn{font-size:12px;color:var(--mu);border-left:3px solid var(--ac);padding-left:10px;margin-top:10px}
+</style></head><body>
+<main>
+<h1>Kurs Mata Uang</h1>
+<div class="mu" id="stamp"></div><button class="btn o" id="rf" style="margin-top:8px">↻ Perbarui sekarang</button>
+<div class="tabs" id="tabs"><button class="on" data-t="k">Konversi</button><button data-t="s">Statistik</button><button data-t="r">Kurs</button></div>
+
+<section id="k">
+ <div class="card">
+  <label>Jumlah</label><input id="a" type="number" inputmode="decimal" value="1" min="0" step="any">
+  <div class="row"><div><label>Dari</label><select id="f"></select></div><button class="sw" id="sw" aria-label="Tukar">⇄</button><div><label>Ke</label><select id="t"></select></div></div>
+  <div class="res" id="out"></div><div class="mu" id="rt"></div>
+ </div>
+ <div class="card"><h2>Jumlah yang sama dalam semua mata uang</h2><div class="wrap"><table class="tb"><tbody id="all"></tbody></table></div></div>
+</section>
+
+<section id="s" hidden>
+ <div class="card"><h2>Nilai tiap mata uang</h2>
+  <label>Mata uang acuan</label><select id="sb"></select>
+  <div class="wrap"><table class="tb"><thead><tr><th>Mata uang</th><th>1 acuan =</th><th>1 unit =</th><th>Peringkat</th></tr></thead><tbody id="sbody"></tbody></table></div>
+  <div class="warn">Peringkat: urutan nilai satu unit terhadap acuan, 1 = paling berharga.</div>
+ </div>
+ <div class="card"><h2>Riwayat pasar (otomatis)</h2><div class="row"><div><label>Rentang</label><select id="rg"><option value="30">30 hari</option><option value="90">90 hari</option><option value="365" selected>1 tahun</option></select></div></div><div id="lv"></div><div class="warn">Data historis dari Frankfurter (kurs referensi bank sentral Eropa). Pasangan mengikuti pilihan Dari/Ke di kartu berikutnya.</div></div>
+ <div class="card"><h2>Riwayat snapshot sendiri</h2>
+  <div class="row"><div><label>Dari</label><select id="hf"></select></div><div><label>Ke</label><select id="ht"></select></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="snap">Simpan kurs saat ini</button><button class="btn o" id="clr">Hapus riwayat</button></div>
+  <div id="hs"></div>
+  <div class="warn">Statistik dihitung dari snapshot kurs yang kamu simpan sendiri di perangkat ini. Makin sering disimpan (misalnya tiap hari), makin berarti angkanya.</div>
+ </div>
+</section>
+
+<section id="r" hidden>
+ <div class="card"><h2>Kurs terhadap 1 USD</h2>
+  <div class="warn" style="margin:0 0 12px">Kurs diperbarui otomatis dari internet tiap menit. Jika gagal (offline), kurs terakhir dipakai. Kamu juga bisa mengisi manual lalu menyimpan.</div>
+  <div id="kr"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="sv">Simpan kurs</button><button class="btn o" id="rs">Kembalikan awal</button></div>
+  <label>Tanggal kurs</label><input type="date" id="dt">
+ </div>
+</section>
+</main>
+<script>
+var C=[['USD','Dolar AS',1],['IDR','Rupiah',17990],['EUR','Euro',0.8776],['GBP','Pound Inggris',0.7522],['JPY','Yen Jepang',163.84],['SGD','Dolar Singapura',1.2922],['MYR','Ringgit',4.2],['SAR','Riyal Saudi',3.75],['CNY','Yuan',6.7705],['HKD','Dolar Hong Kong',7.8409],['AUD','Dolar Australia',1.4328],['CAD','Dolar Kanada',1.4034],['CHF','Franc Swiss',0.8229],['INR','Rupee India',95.62],['PHP','Peso Filipina',61.553],['THB','Baht',33.48]];
+var K='kursku1',R={},H=[],D='',LV=null;
+function $(i){return document.getElementById(i)}
+function def(){R={};C.forEach(function(c){R[c[0]]=c[2]})}
+def();
+try{var j=JSON.parse(localStorage.getItem(K)||'null');if(j){if(j.R)for(var k in j.R)if(k in R&&j.R[k]>0)R[k]=j.R[k];H=j.H||[];D=j.D||''}}catch(e){}
+function sv(){try{localStorage.setItem(K,JSON.stringify({R:R,H:H,D:D}))}catch(e){}}
+function nm(c){for(var i=0;i<C.length;i++)if(C[i][0]==c)return C[i][1];return c}
+function fm(n){if(!isFinite(n))return '-';var a=Math.abs(n),d=a>=100?2:a>=1?4:a>=0.01?6:8;return n.toLocaleString('id-ID',{maximumFractionDigits:d})}
+function cv(a,f,t){return a/R[f]*R[t]}
+var opts=C.map(function(c){return '<option value="'+c[0]+'">'+c[0]+' – '+c[1]+'</option>'}).join('');
+['f','t','sb','hf','ht'].forEach(function(i){$(i).innerHTML=opts});
+$('f').value='USD';$('t').value='IDR';$('sb').value='IDR';$('hf').value='USD';$('ht').value='IDR';
+function stamp(){$('stamp').textContent=LV?'Kurs live, diperbarui '+LV.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' (sumber: open.er-api.com, update berkala harian)':'Memuat kurs live… (sementara memakai kurs perkiraan/simpanan)'}
+function kon(){var a=parseFloat($('a').value)||0,f=$('f').value,t=$('t').value;
+ $('out').textContent=fm(cv(a,f,t))+' '+t;
+ $('rt').textContent='1 '+f+' = '+fm(cv(1,f,t))+' '+t+'  ·  1 '+t+' = '+fm(cv(1,t,f))+' '+f;
+ $('all').innerHTML=C.filter(function(c){return c[0]!=f}).map(function(c){return '<tr><td>'+c[0]+' <span class="mu">'+c[1]+'</span></td><td>'+fm(cv(a,f,c[0]))+'</td></tr>'}).join('')}
+function sta(){var b=$('sb').value;
+ var l=C.map(function(c){return {c:c[0],per:cv(1,b,c[0]),unit:cv(1,c[0],b)}}).sort(function(x,y){return y.unit-x.unit});
+ $('sbody').innerHTML=l.map(function(x,i){return '<tr><td>'+x.c+'</td><td>'+(x.c==b?'-':fm(x.per))+'</td><td>'+(x.c==b?'-':fm(x.unit)+' '+b)+'</td><td>'+(i+1)+'</td></tr>'}).join('');
+ his();lv()}
+function his(){var f=$('hf').value,t=$('ht').value,s=H.map(function(h){return {d:h.d,v:h.r[t]/h.r[f]}}).filter(function(x){return isFinite(x.v)});draw(s,$('hs'),f,t)}
+function draw(s,e,f,t){
+ if(f==t){e.innerHTML='<p class="mu">Pilih dua mata uang berbeda.</p>';return}
+ if(s.length<2){e.innerHTML='<p class="mu">Baru '+s.length+' snapshot. Simpan minimal 2 untuk melihat statistik.</p>';return}
+ var v=s.map(function(x){return x.v}),n=v.length,mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),av=v.reduce(function(a,b){return a+b},0)/n,
+ sd=Math.sqrt(v.reduce(function(a,b){return a+(b-av)*(b-av)},0)/n),ch=(v[n-1]/v[0]-1)*100,last=v[n-1];
+ var W=300,Hh=90,P=6,rg=(mx-mn)||1,pt=v.map(function(y,i){return (P+i*(W-2*P)/(n-1)).toFixed(1)+','+(Hh-P-(y-mn)/rg*(Hh-2*P)).toFixed(1)}).join(' ');
+ e.innerHTML='<svg viewBox="0 0 '+W+' '+Hh+'" width="100%" style="margin-top:14px"><polyline points="'+pt+'" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/></svg>'+
+ '<div class="st"><div><span class="mu">Terakhir</span><b>'+fm(last)+'</b></div><div><span class="mu">Perubahan total</span><b class="'+(ch>=0?'g':'r')+'">'+(ch>=0?'+':'')+ch.toFixed(2)+'%</b></div>'+
+ '<div><span class="mu">Tertinggi</span><b>'+fm(mx)+'</b></div><div><span class="mu">Terendah</span><b>'+fm(mn)+'</b></div>'+
+ '<div><span class="mu">Rata-rata</span><b>'+fm(av)+'</b></div><div><span class="mu">Simpangan baku</span><b>'+fm(sd)+' ('+(sd/av*100).toFixed(2)+'%)</b></div>'+
+ '<div><span class="mu">Jumlah snapshot</span><b>'+n+'</b></div><div><span class="mu">Rentang</span><b>'+fm(mx-mn)+'</b></div></div>'}
+function kr(){$('kr').innerHTML=C.filter(function(c){return c[0]!='USD'}).map(function(c){return '<div class="kr"><span><b>'+c[0]+'</b></span><input type="number" inputmode="decimal" step="any" min="0" data-c="'+c[0]+'" value="'+R[c[0]]+'"></div>'}).join('');$('dt').value=D}
+function all(){kon();sta();stamp()}
+$('tabs').onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(!t)return;
+ [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.t==t)});
+ ['k','s','r'].forEach(function(i){$(i).hidden=i!=t});if(t=='s')sta()};
+['a','f','t'].forEach(function(i){$(i).oninput=kon});
+$('sw').onclick=function(){var x=$('f').value;$('f').value=$('t').value;$('t').value=x;kon()};
+['sb','hf','ht','rg'].forEach(function(i){$(i).onchange=sta});
+$('snap').onclick=function(){var d=new Date().toISOString().slice(0,10),r=JSON.parse(JSON.stringify(R));
+ if(H.length&&H[H.length-1].d==d)H[H.length-1].r=r;else H.push({d:d,r:r});sv();his()};
+$('clr').onclick=function(){if(!H.length)return;if(this.dataset.s){H=[];sv();his();this.textContent='Hapus riwayat';delete this.dataset.s}else{this.dataset.s=1;this.textContent='Yakin? Tekan lagi'}};
+$('sv').onclick=function(){document.querySelectorAll('#kr input').forEach(function(i){var v=parseFloat(i.value);if(v>0)R[i.dataset.c]=v});D=$('dt').value;sv();all();this.textContent='Tersimpan ✓';var b=this;setTimeout(function(){b.textContent='Simpan kurs'},1500)};
+$('rs').onclick=function(){def();D='';sv();kr();all()};
+function lv(){var f=$('hf').value,t=$('ht').value,n=+$('rg').value,e=$('lv');
+ if(f==t){e.innerHTML='<p class="mu">Pilih dua mata uang berbeda.</p>';return}
+ var en=new Date(),st=new Date(en-n*864e5),iso=function(d){return d.toISOString().slice(0,10)};
+ e.innerHTML='<p class="mu">Memuat…</p>';
+ fetch('https://api.frankfurter.dev/v1/'+iso(st)+'..'+iso(en)+'?base='+f+'&symbols='+t).then(function(r){return r.json()}).then(function(j){
+  var s=Object.keys(j.rates||{}).sort().map(function(d){return {d:d,v:j.rates[d][t]}}).filter(function(x){return isFinite(x.v)});
+  if(s.length<2)throw 0;if(f!=$('hf').value||t!=$('ht').value||n!=+$('rg').value)return;draw(s,e,f,t)}).catch(function(){e.innerHTML='<p class="mu">Riwayat tidak tersedia (offline, atau mata uang tidak ada di sumber, mis. SAR).</p>'})}
+function live(){fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json()}).then(function(j){
+  if(!j.rates)throw 0;C.forEach(function(c){if(j.rates[c[0]]>0)R[c[0]]=j.rates[c[0]]});D=new Date().toISOString().slice(0,10);LV=new Date();sv();if($('r').hidden)kr();all()}).catch(function(){stamp()})}
+kr();all();live();setInterval(live,60000);$('rf').onclick=live;
+</script>
+</body></html>
